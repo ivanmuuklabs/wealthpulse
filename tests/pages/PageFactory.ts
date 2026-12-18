@@ -9,6 +9,10 @@ export class PageFactory {
     return new LoginPage(this.page);
   }
 
+  expenses(): ExpensesPage {
+    return new ExpensesPage(this.page);
+  }
+
   investments(): InvestmentsPage {
     return new InvestmentsPage(this.page);
   }
