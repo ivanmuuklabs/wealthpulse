@@ -134,7 +134,7 @@ export const SORT_WITH_SLICE_SCENARIOS: SortWithSliceScenario[] = [
     id: 'sws-persist-across-period',
     purpose: 'Amount sort + Housing filter persist after switching Mar -> Feb (state is local to the tab)',
     month: 'Feb', category: 'Housing', search: '', clicks: ['amount'], expectedDir: 'desc',
-    expectedRows: BASELINE.count === 15 ? 1 : 1, expectedTotal: BASELINE.seededByCategory.Housing, expectedFirstAmount: 1200,
+    expectedRows: 1, expectedTotal: BASELINE.seededByCategory.Housing, expectedFirstAmount: 1200,
     note: 'Set the filter and sort in Mar, then click Feb; the Feb ledger holds the same seed.',
   },
   {
