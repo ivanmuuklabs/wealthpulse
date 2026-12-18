@@ -45,7 +45,7 @@ export const NUMERIC_SORT_SCENARIOS: OrderedSortScenario[] = [
   { id: 'num-amount-asc', purpose: 'amount asc is numeric: 9.50 < 20.00 < 100.00', query: 'QA-Num', column: 'Amount', clicks: 2, expectedOrder: ['QA-Num Small', 'QA-Num Mid', 'QA-Num Big'], regression: 'text sort would put 100.00 first' },
   { id: 'num-category-desc', purpose: 'category desc, no ties: Shopping, Housing, Health', query: 'QA-Num', column: 'Category', clicks: 1, expectedOrder: ['QA-Num Big', 'QA-Num Small', 'QA-Num Mid'], regression: 'category sort ignored or reversed' },
   { id: 'num-category-asc', purpose: 'category asc, no ties: Health, Housing, Shopping', query: 'QA-Num', column: 'Category', clicks: 2, expectedOrder: ['QA-Num Mid', 'QA-Num Small', 'QA-Num Big'], regression: 'category toggle does not flip direction' },
-  { id: 'num-date-default', purpose: 'default order (no click) is date desc: 25th, 11th, 3rd', query: 'QA-Num', column: 'Date', clicks: 1, expectedOrder: ['QA-Num Mid', 'QA-Num Small', 'QA-Num Big'].length ? ['QA-Num Big', 'QA-Num Mid', 'QA-Num Small'] : [], regression: 'default sort not date desc (NOTE: assert WITHOUT clicking; the click count here is informational only)' },
+  { id: 'num-date-default', purpose: 'default order (no header click) is date desc: 25th, 11th, 3rd', query: 'QA-Num', column: 'Date', clicks: 0, expectedOrder: ['QA-Num Big', 'QA-Num Mid', 'QA-Num Small'], regression: 'default sort is not date descending' },
 ];
 
 /** Sum of NUMERIC_SORT_SEED: 9.50 + 20.00 + 100.00. */
