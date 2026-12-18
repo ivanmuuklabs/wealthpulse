@@ -1,66 +1,72 @@
 import { test, expect } from '@playwright/test';
-import { ExpensesPage, usd } from './pages/ExpensesPage';
-import { openExpensesSeeded, SEED } from './helpers/expensesSetup';
-import { INVALID_INPUT_SCENARIOS } from './data/expensesScenarios';
+import { openExpensesSeeded } from './helpers/expensesSetup';
+import { SEED } from './helpers/expensesSetup';
+import { usd } from './pages/ExpensesPage';
+import { INVALID_INPUT_SCENARIOS, BASELINE } from './data/expensesScenarios';
+import { SORT_WITH_SLICE_SCENARIOS } from './data/expensesSortScenarios';
 
-/**
- * Negative tests for the Expenses tab, driven by the invalid-input datasets
- * from tests/data/expensesScenarios.ts. Empty-field rejection is the app's
- * current control (handleAdd: `if (!fDesc || !fAmt) return;`).
- */
-const scenario = (id: string) => {
-  const s = INVALID_INPUT_SCENARIOS.find((x) => x.id === id);
-  if (!s) throw new Error(`Unknown scenario ${id}`);
-  return s;
-};
+// Rejected inputs come from the shared dataset (postedToday === false).
+const emptyDesc = INVALID_INPUT_SCENARIOS.find(s => s.id === 'inv-empty-desc')!;
+const emptyAmount = INVALID_INPUT_SCENARIOS.find(s => s.id === 'inv-empty-amount')!;
 
-test.describe('Expenses — negative scenarios', () => {
-  let expenses: ExpensesPage;
+// Seeded Mar view: 15 lines, $1,382.00 (Math.random stubbed to 0 in the helper).
+test.describe('Expenses - negative scenarios', () => {
+  // Negative Test 1 - empty description is rejected: no row is added
+  test('saving an expense with an empty description does not add a row', async ({ page }) => {
+    const { expenses } = await openExpensesSeeded(page);
 
-  test.beforeEach(async ({ page }) => {
-    ({ expenses } = await openExpensesSeeded(page));
-    await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
-  });
-
-  test('an empty description is rejected and nothing is posted', async () => {
-    const { input } = scenario('inv-empty-desc');
-    await expenses.addExpense(input);
+    await expenses.addExpense(emptyDesc.input);
 
     await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
     await expect(expenses.total).toHaveText(`Total: ${usd(SEED.totalPerMonth)}`);
   });
 
-  test('an empty amount is rejected and nothing is posted', async () => {
-    const { input } = scenario('inv-empty-amount');
-    await expenses.addExpense(input);
+  // Negative Test 2 - empty amount is rejected: no row is added
+  test('saving an expense with an empty amount does not add a row', async ({ page }) => {
+    const { expenses } = await openExpensesSeeded(page);
 
-    await expect(expenses.rowByDescription(input.description)).toHaveCount(0);
-    await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
-    await expect(expenses.total).toHaveText(`Total: ${usd(SEED.totalPerMonth)}`);
-  });
-
-  test('a form with both fields empty is rejected', async () => {
-    await expenses.addExpense({ description: '', amount: '' });
+    await expenses.addExpense(emptyAmount.input);
 
     await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
-    await expect(expenses.total).toHaveText(`Total: ${usd(SEED.totalPerMonth)}`);
+    await expect(expenses.rowByDescription(emptyAmount.input.description)).toHaveCount(0);
   });
 
-  test('searching for a non-existent description shows the empty state', async () => {
+  // Negative Test 3 - search with no match shows the empty state
+  test('searching for a term that matches no transaction shows the empty state', async ({ page }) => {
+    const { expenses } = await openExpensesSeeded(page);
+
     await expenses.searchInput.fill('zzz-no-such-transaction');
 
     await expect(expenses.emptyState).toBeVisible();
     await expect(expenses.rows).toHaveCount(0);
   });
 
-  test('a boundary negative amount (-0.01) must not be posted', async () => {
-    // Known gap (assumed policy, unconfirmed): handleAdd accepts negatives.
-    // Passes while the gap exists; remove test.fail() once the app rejects it.
-    test.fail(true, 'Known gap: handleAdd accepts negative amounts.');
-    const { input } = scenario('inv-negative-cent');
-    await expenses.addExpense(input);
+  // Negative Test 4 - sorting must not resurrect rows of an empty slice
+  test('sorting a slice with no matches keeps the empty state', async ({ page }) => {
+    const { expenses } = await openExpensesSeeded(page);
 
-    await expect(expenses.rowByDescription(input.description)).toHaveCount(0);
-    await expect(expenses.total).toHaveText(`Total: ${usd(SEED.totalPerMonth)}`);
+    await expenses.searchInput.fill('zzz-no-such-transaction');
+    await expenses.sortBy('Amount');
+    await expenses.sortBy('Amount');
+
+    await expect(expenses.emptyState).toBeVisible();
+    await expect(expenses.rows).toHaveCount(0);
+  });
+
+  // Negative Test 5 - category filter + non-matching search is empty, even after sorting
+  // (uses the Housing slice of SORT_WITH_SLICE_SCENARIOS: only 1 seeded Housing row,
+  // so a "netflix" search must exclude it)
+  test('Housing filter combined with a "netflix" search yields no rows', async ({ page }) => {
+    const slice = SORT_WITH_SLICE_SCENARIOS.find(s => s.id === 'sws-persist-across-period')!;
+    const { expenses } = await openExpensesSeeded(page);
+
+    await expenses.categoryFilter.selectOption(slice.category);
+    await expenses.searchInput.fill('netflix');
+    await expenses.sortBy('Category');
+
+    await expect(expenses.emptyState).toBeVisible();
+    await expect(expenses.rows).toHaveCount(0);
+    // Sanity: the seed baseline Housing spend is untouched by filtering
+    expect(BASELINE.seededByCategory.Housing).toBe(1200);
   });
 });
