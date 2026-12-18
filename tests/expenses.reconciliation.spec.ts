@@ -79,10 +79,8 @@ test.describe('Expenses — reconciliation with Charts and Budgets', () => {
     await page.getByRole('button', { name: 'Sign Out' }).click();
     await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
 
-    // Log back in through the same page object flow used everywhere else
-    await page.getByPlaceholder('demo', { exact: true }).fill('demo');
-    await page.getByPlaceholder('demo123', { exact: true }).fill('demo123');
-    await page.getByRole('button', { name: 'Sign In' }).click();
+    // Log back in through the shared LoginPage page object
+    await factory.login().loginAsDemo();
     await expenses.navigate();
 
     await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
