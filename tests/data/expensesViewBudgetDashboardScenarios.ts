@@ -42,7 +42,7 @@ export const ACTIVE_VIEW_POSTING_SCENARIOS: ActiveViewPostingScenario[] = [
     view: { category: 'Food', search: '' },
     posting: { description: 'Team lunch', amount: '25', category: 'Food' },
     visibleAfterPosting: true,
-    expectedRows: BASELINE.seededByCategory.Food === 16 ? 3 : 0,
+    expectedRows: 3, // 2 seeded Food lines + the new one
     expectedTotal: BASELINE.seededByCategory.Food + 25,
   },
   {
