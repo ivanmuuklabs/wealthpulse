@@ -79,5 +79,5 @@ test('saving an expense without an amount does not add a transaction', async ({ 
 
   await expect(expenses.descriptionInput).toBeVisible();
   await expect(expenses.rows).toHaveCount(rowsBefore);
-  await expect(page.getByText('Negative test no amount', { exact: true })).toHaveCount(1); // only the input value is not text; table must not list it
+  await expect(page.getByText('Negative test no amount', { exact: true })).toHaveCount(0); // input values are not text nodes, so any match would be a table row
 });
