@@ -106,8 +106,8 @@ export const SEARCH_SEMANTICS_SCENARIOS: SearchSemanticsScenario[] = [
     expectVisible: ['QA-NoCatWord'],
     expectHidden: ['QA-OtherCat'],
     // Seeded Subscriptions rows exist, so only visibility is asserted (no exact total).
-    exactCount: 0,
-    exactTotal: 0,
+    exactCount: -1,
+    exactTotal: -1,
   },
 ];
 
