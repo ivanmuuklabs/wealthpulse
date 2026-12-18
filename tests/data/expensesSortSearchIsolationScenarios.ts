@@ -70,7 +70,7 @@ export interface SearchFieldScenario {
 /** Search over the three searchable fields, no category filter (Mar unless noted). */
 export const SEARCH_FIELD_SCENARIOS: SearchFieldScenario[] = [
   { id: 'srch-category-name', purpose: 'term equal to a category name matches that category\'s seed rows only', inputs: [],
-    viewMonth: 'Mar', searchTerm: 'health', expectedRows: 2, expectedTotal: 30, note: 'Seed descriptions at Math.random=0 (Pharmacy, Gym membership-free list index 0) do not contain "health"; derived from App.jsx descs.' },
+    viewMonth: 'Mar', searchTerm: 'health', expectedRows: 2, expectedTotal: 30, note: 'At Math.random=0 each category uses its first description (App.jsx descs); none of them contains "health", so only the 2 Health rows match.' },
   { id: 'srch-description-in-other-category', purpose: 'posted Food line whose description is "Health" is matched alongside the 2 Health seed rows', inputs: [
     { description: 'Health', amount: '11.00', category: 'Food', date: '2026-03-15' },
   ], viewMonth: 'Mar', searchTerm: 'health', expectedRows: 3, expectedTotal: 41 },
