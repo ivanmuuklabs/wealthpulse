@@ -43,7 +43,7 @@ export const NEGATIVE_SEARCH_SCENARIOS: NegativeSearchScenario[] = [
   { id: 'neg-category-text-wrong-filter', purpose: 'search "shopping" with category filter Food: category text matches Beta but the filter excludes it', query: 'shopping', category: 'Food', expectVisible: [], expectHidden: ALL_QA },
   { id: 'neg-filter-without-rows', purpose: 'Housing filter with search "QA-": no QA row is Housing', query: 'QA-', category: 'Housing', expectVisible: [], expectHidden: ALL_QA, exactCount: 0 },
   { id: 'neg-wrong-month-date-text', purpose: 'a February date text matches no March QA row', query: '2026-02-', category: 'All', expectVisible: [], expectHidden: ALL_QA, note: 'Seeded February rows are not in March, so March exactCount is expected 0 but unverified.' },
-  { id: 'neg-partial-category-prefix-reversed', purpose: 'reversed text does not match: "oof" is not a substring of Food? (it is) -> use "doof"', query: 'doof', category: 'All', expectVisible: [], expectHidden: ALL_QA, exactCount: 0 },
+  { id: 'neg-partial-category-prefix-reversed', purpose: 'text that is not a substring of any QA field ("doof" is not in "Food") matches nothing', query: 'doof', category: 'All', expectVisible: [], expectHidden: ALL_QA, exactCount: 0 },
 ];
 
 /** Positive control rows for the filter+sort combination with a non-matching category. */
