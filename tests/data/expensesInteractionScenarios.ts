@@ -32,8 +32,8 @@ export interface OrderedSortScenario {
   /** Search applied first so only the seed rows remain. */
   query: string;
   column: 'Date' | 'Category' | 'Amount';
-  /** Header clicks (1 = first click on a new column = desc; 2 = asc). */
-  clicks: 1 | 2;
+  /** Header clicks (0 = none/default; 1 = first click on a new column = desc; 2 = asc). */
+  clicks: 0 | 1 | 2;
   /** Description order expected from the description column. */
   expectedOrder: string[];
   /** Why this would fail if broken. */
