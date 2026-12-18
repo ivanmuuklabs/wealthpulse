@@ -17,4 +17,8 @@ export class PageFactory {
   expenses(): ExpensesPage {
     return new ExpensesPage(this.page);
   }
+
+  expenses(): ExpensesPage {
+    return new ExpensesPage(this.page);
+  }
 }
