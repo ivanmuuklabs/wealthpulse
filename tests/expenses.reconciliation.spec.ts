@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { ExpensesPage, usd } from './pages/ExpensesPage';
+import { PageFactory } from './pages/PageFactory';
 import { openExpensesSeeded, goToTab, kpiValue, budgetCard, SEED } from './helpers/expensesSetup';
 
 /**
