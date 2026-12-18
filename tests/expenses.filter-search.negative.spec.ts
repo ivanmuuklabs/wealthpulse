@@ -1,14 +1,28 @@
 import { test, expect } from '@playwright/test';
 import { ExpensesPage, usd } from './pages/ExpensesPage';
 import { openExpensesSeeded, SEED } from './helpers/expensesSetup';
+import {
+  SEED_SEARCH_SCENARIOS,
+  POSTED_SEARCH_SCENARIOS,
+  REJECTED_SAVE_SCENARIOS,
+} from './data/expensesFilterSearchScenarios';
 
 /**
- * Negative counterparts to tests/expenses.happy-extra.spec.ts (PR #87):
- * a posting, a rejected posting or a search must NOT leak into the wrong
- * category filter, subtotal or search result.
- * Not executed when written; uses only existing ExpensesPage members and SEED.
+ * Negative paths for combined category filter + search, using the datasets from PR #116.
+ * Expected values are the dataset's hand-computed numbers; not executed when written.
  */
-test.describe('Expenses — negative: filter and search combined with postings', () => {
+const seedScenario = (id: string) => {
+  const s = SEED_SEARCH_SCENARIOS.find((x) => x.id === id);
+  if (!s) throw new Error(`Missing seed scenario ${id}`);
+  return s;
+};
+const postedScenario = (id: string) => {
+  const s = POSTED_SEARCH_SCENARIOS.find((x) => x.id === id);
+  if (!s) throw new Error(`Missing posted scenario ${id}`);
+  return s;
+};
+
+test.describe('Expenses — negative: filter and search combined', () => {
   let expenses: ExpensesPage;
 
   test.beforeEach(async ({ page }) => {
@@ -16,55 +30,55 @@ test.describe('Expenses — negative: filter and search combined with postings',
     await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
   });
 
-  // Fails if a Food expense is counted in another category's subtotal.
-  test('a Food expense does not change the Housing subtotal', async () => {
-    await expenses.addExpense({ description: 'Team lunch', amount: '40.00', category: 'Food' });
-
-    await expenses.categoryFilter.selectOption('Housing');
-    await expect(expenses.rows).toHaveCount(SEED.byCategory.Housing.count);
-    await expect(expenses.total).toHaveText(`Total: ${usd(SEED.byCategory.Housing.total)}`);
-  });
-
-  // Fails if the search matches the description of a row hidden by the category filter.
-  test('searching for a valid expense under a different category filter shows the empty state', async () => {
-    await expenses.addExpense({ description: 'Team lunch', amount: '40.00', category: 'Food' });
-
-    await expenses.categoryFilter.selectOption('Housing');
-    await expenses.searchInput.fill('team lunch');
+  // Fails if an unknown query stops showing the empty state or leaves a non-zero total.
+  test('search with unknown text shows the empty state and zero total', async () => {
+    const s = seedScenario('srch-no-match');
+    await expenses.searchInput.fill(s.search);
 
     await expect(expenses.emptyState).toBeVisible();
     await expect(expenses.rows).toHaveCount(0);
+    await expect(expenses.total).toHaveText(`Total: ${usd(s.expectedTotal)}`);
   });
 
-  // Fails if search degrades to a loose/partial-word match on unrelated text.
-  test('a search for a different description does not return the posted expense', async () => {
-    await expenses.addExpense({ description: 'Team lunch', amount: '40.00', category: 'Food' });
-
-    await expenses.categoryFilter.selectOption('Food');
-    await expenses.searchInput.fill('team dinner');
-
-    await expect(expenses.emptyState).toBeVisible();
-    await expect(expenses.rowByDescription('Team lunch')).toHaveCount(0);
-  });
-
-  // Fails if a rejected save (empty amount) still adds a row under the active filter.
-  test('a rejected save under a category filter leaves that subtotal unchanged', async () => {
-    await expenses.categoryFilter.selectOption('Food');
-    await expect(expenses.rows).toHaveCount(SEED.byCategory.Food.count);
-
-    await expenses.addExpense({ description: 'Team lunch', amount: '', category: 'Food' });
-
-    await expect(expenses.rowByDescription('Team lunch')).toHaveCount(0);
-    await expect(expenses.rows).toHaveCount(SEED.byCategory.Food.count);
-    await expect(expenses.total).toHaveText(`Total: ${usd(SEED.byCategory.Food.total)}`);
-  });
-
-  // Fails if a rejected save (empty description) becomes searchable or alters the ledger.
-  test('a rejected save with an empty description is not found by search', async () => {
-    await expenses.addExpense({ description: '', amount: '40.00', category: 'Food' });
-    await expenses.searchInput.fill('40');
+  // Fails if the category filter and search are OR-ed instead of intersected.
+  test('category filter and search for another category return nothing', async () => {
+    const s = seedScenario('srch-filter-conflict');
+    await expenses.categoryFilter.selectOption(s.categoryFilter);
+    await expenses.searchInput.fill(s.search);
 
     await expect(expenses.rows).toHaveCount(0);
     await expect(expenses.emptyState).toBeVisible();
+    await expect(expenses.total).toHaveText(`Total: ${usd(s.expectedTotal)}`);
+  });
+
+  // Fails if search starts matching the amount column.
+  test('searching an amount value does not match any row', async () => {
+    const s = seedScenario('srch-amount-not-searched');
+    await expenses.searchInput.fill(s.search);
+
+    await expect(expenses.rows).toHaveCount(0);
+    await expect(expenses.emptyState).toBeVisible();
+  });
+
+  // Fails if an expense dated in another month leaks into the March view.
+  test('expense posted in another month is not found in the March view', async () => {
+    const s = postedScenario('post-other-month');
+    await expenses.addExpense(s.post!);
+    await expenses.searchInput.fill(s.search);
+
+    await expect(expenses.rows).toHaveCount(s.expectedCount);
+    await expect(expenses.emptyState).toBeVisible();
+    await expect(expenses.total).toHaveText(`Total: ${usd(s.expectedTotal)}`);
+  });
+
+  // Fails if saving with an empty amount adds a row or changes the filtered subtotal.
+  test('saving with an empty amount is rejected and the Food subtotal is unchanged', async () => {
+    const s = REJECTED_SAVE_SCENARIOS.find((x) => x.id === 'rej-empty-amount-food-filter')!;
+    await expenses.addExpense(s.input);
+    await expenses.categoryFilter.selectOption(s.categoryFilter);
+
+    await expect(expenses.rows).toHaveCount(s.expectedCount);
+    await expect(expenses.total).toHaveText(`Total: ${usd(s.expectedTotal)}`);
+    await expect(expenses.rowByDescription(s.input.description)).toHaveCount(0);
   });
 });
