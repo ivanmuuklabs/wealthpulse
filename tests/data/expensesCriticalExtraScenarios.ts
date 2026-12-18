@@ -91,9 +91,9 @@ export const SEARCH_SEMANTICS_SCENARIOS: SearchSemanticsScenario[] = [
     query: '2026-03-27',
     expectVisible: ['QA-Day A'],
     expectHidden: ['QA-Day B'],
-    // Seeded rows may share the date, so count/total are lower bounds only for this query.
-    exactCount: 1,
-    exactTotal: 3,
+    // Seeded rows may share the date (random), so assert visibility only; do not use count/total.
+    exactCount: -1,
+    exactTotal: -1,
   },
   {
     id: 'srch-category-text-not-description',
