@@ -145,3 +145,31 @@ export const DUPLICATE_SCENARIO = {
   expectedTotal: BASELINE.total + 90,
   note: 'Assumes no duplicate-detection policy; confirm with the product owner.',
 };
+
+/**
+ * Valid postings viewed through a category filter and/or search (added after PR #87,
+ * which covers one Food example in tests/expenses.happy-extra.spec.ts).
+ * Seeded counts/totals per category are in tests/helpers/expensesSetup.ts (SEED).
+ * Expected values are derived from the seed and the amount posted, not executed.
+ * `searchTerm` is typed after the category filter is applied; `expectedRows` and
+ * `expectedTotal` are what the ledger should then show (Mar, default date).
+ */
+export interface FilterSearchComboScenario {
+  id: string;
+  purpose: string;
+  input: ExpenseInput & { category: ExpenseCategory };
+  filterCategory: ExpenseCategory;
+  searchTerm?: string;
+  expectedRows: number;
+  expectedTotal: number;
+  note?: string;
+}
+
+export const FILTER_SEARCH_COMBO_SCENARIOS: FilterSearchComboScenario[] = [
+  { id: 'combo-food-own-filter', purpose: 'posted line counted in its own category filter', input: { description: 'Team lunch', amount: '40.00', category: 'Food' }, filterCategory: 'Food', expectedRows: 3, expectedTotal: 56 },
+  { id: 'combo-housing-own-filter', purpose: 'single-seed category (1 row) grows to 2', input: { description: 'Rent deposit', amount: '500.00', category: 'Housing' }, filterCategory: 'Housing', expectedRows: 2, expectedTotal: 1700 },
+  { id: 'combo-transport-search-unique', purpose: 'unique description found by search inside its filter', input: { description: 'Airport shuttle', amount: '35.50', category: 'Transport' }, filterCategory: 'Transport', searchTerm: 'airport shuttle', expectedRows: 1, expectedTotal: 35.5 },
+  { id: 'combo-health-search-case', purpose: 'search is case-insensitive on a posted line', input: { description: 'Dental Checkup', amount: '120.00', category: 'Health' }, filterCategory: 'Health', searchTerm: 'DENTAL', expectedRows: 1, expectedTotal: 120, note: 'Case-insensitivity assumed from existing search specs; verify.' },
+  { id: 'combo-cross-category-hidden', purpose: 'posted Food line is absent under a Utilities filter', input: { description: 'Team lunch', amount: '40.00', category: 'Food' }, filterCategory: 'Utilities', expectedRows: 2, expectedTotal: 60 },
+  { id: 'combo-search-no-match-in-filter', purpose: 'term matches the posted line but another category filter is active: empty state', input: { description: 'Gym pass', amount: '25.00', category: 'Health' }, filterCategory: 'Subscriptions', searchTerm: 'gym pass', expectedRows: 0, expectedTotal: 0, note: 'Total text for an empty result is unverified.' },
+];
