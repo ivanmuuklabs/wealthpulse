@@ -16,7 +16,7 @@ test.describe('Expenses — search/period/combined-filter negatives', () => {
     await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
   });
 
-  // Fails if search starts treating the query as a RegExp ("a.b" would then match "a+b"? no, but "." would be a wildcard).
+  // Fails if search starts treating the query as a RegExp ("." as a wildcard would make "a.b" match "a+b").
   test('regex metacharacters are not wildcards: "a.b" does not match "a+b"', async () => {
     await expenses.addExpense({ description: 'Invoice a+b', amount: '10' });
     await expenses.searchInput.fill('a.b');
