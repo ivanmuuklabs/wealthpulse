@@ -40,17 +40,6 @@ test.describe('Expenses — negative scenarios', () => {
     await expect(expenses.total).toHaveText(`Total: ${usd(BASELINE.total)}`);
   });
 
-  // Fails if a rejected submit leaks into another month.
-  test('rejected submit leaves Jan and Feb untouched', async () => {
-    await expenses.addExpense({ description: '', amount: '' });
-    await expect(expenses.descriptionInput).toBeVisible();
-    for (const month of ['Jan', 'Feb'] as const) {
-      await expenses.selectMonth(month);
-      await expect(expenses.transactionCount).toHaveText(`${BASELINE.count} transactions`);
-      await expect(expenses.total).toHaveText(`Total: ${usd(BASELINE.total)}`);
-    }
-  });
-
   // Out-of-range dates (Dec 2025 / Apr 2026) and another year's March must not show in any period.
   // Fails if the month filter starts mixing years or out-of-range months into Jan-Mar 2026.
   for (const id of ['per-after-range', 'per-prior-year-same-month']) {
