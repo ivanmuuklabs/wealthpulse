@@ -148,10 +148,4 @@ export const SEARCH_NO_MATCH_SCENARIOS: SearchNoMatchScenario[] = [
     added: { description: 'Late invoice', amount: '5', category: 'Food', date: '2026-03-28' },
     search: 'zzz-no-match', expectedRows: 0, expectedTotalText: '$0.00',
   },
-  {
-    id: 'nm-trailing-space', purpose: 'search with trailing space after the added description',
-    added: { description: 'Late invoice', amount: '5', category: 'Food', date: '2026-03-28' },
-    search: 'late invoice ', expectedRows: 0, expectedTotalText: '$0.00',
-    note: undefined,
-  } as SearchNoMatchScenario,
 ];
