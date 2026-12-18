@@ -46,9 +46,10 @@ test.describe('Expenses — search and period negative scenarios', () => {
   });
 
   // Fails if a line added to one month leaks into the other two periods.
-  for (const s of CROSS_PERIOD_SCENARIOS) {
-    test(`${s.id}: a ${s.month} line does not appear in the other periods`, async () => {
-      await expenses.addExpense(s.input);
+  test('lines added to Jan, Feb and Mar do not appear in the other periods', async () => {
+    for (const s of CROSS_PERIOD_SCENARIOS) await expenses.addExpense(s.input);
+
+    for (const s of CROSS_PERIOD_SCENARIOS) {
       const others = (['Jan', 'Feb', 'Mar'] as const).filter((m) => m !== s.month);
 
       await expenses.selectMonth(s.month);
@@ -57,11 +58,16 @@ test.describe('Expenses — search and period negative scenarios', () => {
       for (const month of others) {
         await expenses.selectMonth(month);
         await expect(expenses.rowByDescription(s.input.description)).toHaveCount(0);
-        await expect(expenses.transactionCount).toHaveText(`${SEED.transactionsPerMonth} transactions`);
-        await expect(expenses.total).toHaveText(`Total: ${usd(SEED.totalPerMonth)}`);
       }
-    });
-  }
+    }
+
+    // Each month holds only its own added line: 15 seeded + 1, total + $40.00
+    for (const month of ['Jan', 'Feb', 'Mar'] as const) {
+      await expenses.selectMonth(month);
+      await expect(expenses.transactionCount).toHaveText(`${SEED.transactionsPerMonth + 1} transactions`);
+      await expect(expenses.total).toHaveText(`Total: ${usd(SEED.totalPerMonth + 40)}`);
+    }
+  });
 
   // Fails if search ignores the selected period and returns a March line while viewing Feb.
   test('a line added in March is not found by search while viewing February', async () => {
