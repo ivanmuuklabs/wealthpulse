@@ -98,7 +98,7 @@ export interface BudgetToneScenario {
   posting: ExpenseInput & { category: 'Entertainment' };
   expectedSpent: number;
   expectedBudget: number;
-  /** Text shown by Math-free formatting: b.pct.toFixed(0) + '%'. */
+  /** Text shown by the card: b.pct.toFixed(0) + '%'. */
   expectedPercentText: string;
   /** Tone of the percentage text: >100 red, >90 amber, else emerald (BudgetsTab). */
   expectedPercentTone: Tone;
