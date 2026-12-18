@@ -8,10 +8,11 @@ import { openExpensesSeeded, goToTab, kpiValue, budgetCard, SEED } from './helpe
  */
 test.describe('Expenses — reconciliation with Charts and Budgets', () => {
   let expenses: ExpensesPage;
+  let factory: PageFactory;
   const base = SEED.totalPerMonth; // 1,382.00
 
   test.beforeEach(async ({ page }) => {
-    ({ expenses } = await openExpensesSeeded(page));
+    ({ expenses, factory } = await openExpensesSeeded(page));
     await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
   });
 
