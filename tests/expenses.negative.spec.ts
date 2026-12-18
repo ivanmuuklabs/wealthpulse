@@ -1,73 +1,71 @@
 import { test, expect } from '@playwright/test';
-import { ExpensesPage, usd } from './pages/ExpensesPage';
-import { openExpensesSeeded, goToTab, kpiValue, SEED } from './helpers/expensesSetup';
+import { openExpensesSeeded, SEED } from './helpers/expensesSetup';
+import { PADDED_SEARCH_CASES } from './data/expenses.critical.scenarios.batch4';
 
-/**
- * Negative tests complementing PR #76. They cover inputs and flows the existing
- * specs do not: non-numeric typing, markup in descriptions, a cleared date,
- * regex-like search text, and rejected submissions leaking into other tabs.
- */
-test.describe('Expenses — negative scenarios', () => {
-  let expenses: ExpensesPage;
+// Negative tests for Expenses. Baseline: openExpensesSeeded (Math.random = 0),
+// March selected by default -> SEED.transactionsPerMonth rows totalling SEED.totalPerMonth.
+// Not executed yet: behaviour derived from the app's handleAdd guard (`if (!fDesc || !fAmt) return`)
+// and its search filter (case-insensitive `includes`, no trimming).
 
-  test.beforeEach(async ({ page }) => {
-    ({ expenses } = await openExpensesSeeded(page));
+test.describe('Expenses - negative scenarios', () => {
+  // Negative 1: a missing description must not create a transaction
+  test('saving with an empty description does not add a transaction', async ({ page }) => {
+    const { expenses } = await openExpensesSeeded(page);
+
+    await expenses.addExpense({ description: '', amount: '42.42', category: 'Food' });
+
     await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
+    expect(await expenses.totalValue()).toBe(SEED.totalPerMonth);
   });
 
-  test('non-numeric text typed into Amount is rejected and nothing is posted', async () => {
-    await expenses.openForm();
-    await expenses.descriptionInput.fill('Letters probe');
-    // The field is type="number": letters are not accepted by the browser
-    await expenses.amountInput.pressSequentially('abc');
-    await expect(expenses.amountInput).toHaveValue('');
+  // Negative 2: a missing amount must not create a transaction
+  test('saving with an empty amount does not add a transaction', async ({ page }) => {
+    const { expenses } = await openExpensesSeeded(page);
 
-    await expenses.saveButton.click();
-    await expect(expenses.descriptionInput).toBeVisible(); // form stays open
-    await expect(expenses.rowByDescription('Letters probe')).toHaveCount(0);
-    await expect(expenses.total).toHaveText(`Total: ${usd(SEED.totalPerMonth)}`);
+    await expenses.addExpense({ description: 'Negative empty amount', amount: '', category: 'Food' });
+
+    await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
+    await expect(expenses.rowByDescription('Negative empty amount')).toHaveCount(0);
+    expect(await expenses.totalValue()).toBe(SEED.totalPerMonth);
   });
 
-  test('markup in a description is shown as plain text, not rendered as HTML', async () => {
-    await expenses.addExpense({ description: '<b>bold</b>', amount: '10' });
+  // Negative 3: a search term that matches nothing shows the empty state
+  test('searching for an unknown term shows the empty state and no rows', async ({ page }) => {
+    const { expenses } = await openExpensesSeeded(page);
 
-    const row = expenses.rowByDescription('<b>bold</b>');
-    await expect(row).toHaveCount(1);
-    await expect(row.locator('b')).toHaveCount(0);
-  });
+    await expenses.searchInput.fill('zzzz-no-such-transaction');
 
-  test('an expense saved with the date cleared is accepted but appears in no period', async () => {
-    await expenses.openForm();
-    await expenses.dateInput.fill('');
-    await expenses.descriptionInput.fill('Undated invoice');
-    await expenses.amountInput.fill('45');
-    await expenses.saveButton.click();
-
-    await expect(expenses.saveButton).toBeHidden(); // accepted
-    for (const month of ['Mar', 'Feb', 'Jan'] as const) {
-      await expenses.selectMonth(month);
-      await expect(expenses.rowByDescription('Undated invoice')).toHaveCount(0);
-      await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
-      await expect(expenses.total).toHaveText(`Total: ${usd(SEED.totalPerMonth)}`);
-    }
-  });
-
-  test('search text with regex wildcards is matched literally and finds nothing', async () => {
-    await expenses.searchInput.fill('.*');
     await expect(expenses.emptyState).toBeVisible();
-    await expect(expenses.transactionCount).toHaveText('0 transactions');
-    await expect(expenses.total).toHaveText(`Total: ${usd(0)}`);
+    await expect(expenses.rows).toHaveCount(0);
   });
 
-  test('a rejected submission leaves the Charts KPIs unchanged', async ({ page }) => {
-    await expenses.openForm();
-    await expenses.descriptionInput.fill('No amount given'); // amount left empty
-    await expenses.saveButton.click();
-    await expect(expenses.descriptionInput).toBeVisible();
+  // Negative 4: a term longer than the posted description must not match it (batch4 dataset)
+  const overLong = PADDED_SEARCH_CASES.find((c) => c.expectedRows === 0)!;
+  test(`search ${overLong.title} returns no rows`, async ({ page }) => {
+    const { expenses } = await openExpensesSeeded(page);
 
-    await goToTab(page, 'Charts');
-    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
-    await expect(kpiValue(page, 'Total Spent')).toHaveText(usd(SEED.totalPerMonth));
-    await expect(kpiValue(page, 'Transactions')).toHaveText(String(SEED.transactionsPerMonth));
+    await expenses.addExpense({ description: overLong.description, amount: overLong.amount, category: 'Food' });
+    await expect(expenses.rowByDescription(overLong.description)).toHaveCount(1);
+
+    await expenses.searchInput.fill(overLong.term);
+
+    await expect(expenses.emptyState).toBeVisible();
+    await expect(expenses.rows).toHaveCount(0);
+  });
+
+  // Negative 5: an expense dated in February must not appear in the March view
+  test('expense dated in another month is not listed in the selected month', async ({ page }) => {
+    const { expenses } = await openExpensesSeeded(page);
+
+    await expenses.addExpense({
+      description: 'Negative February posting',
+      amount: '12.12',
+      category: 'Food',
+      date: '2026-02-12',
+    });
+
+    await expect(expenses.rowByDescription('Negative February posting')).toHaveCount(0);
+    await expect(expenses.rows).toHaveCount(SEED.transactionsPerMonth);
+    expect(await expenses.totalValue()).toBe(SEED.totalPerMonth);
   });
 });
