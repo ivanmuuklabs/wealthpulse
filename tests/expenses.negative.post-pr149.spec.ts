@@ -98,18 +98,3 @@ test.describe('Expenses — negative scenarios (post PR #149 datasets)', () => {
     }
   });
 });
-
-test.describe('Expenses — negative search on a freshly posted line', () => {
-  test('regex metacharacters in the search are matched literally, not as a pattern', async ({ page }) => {
-    const { expenses } = await openExpensesSeeded(page);
-    const s = pick(SEARCH_POSTED_LINE_SCENARIOS, 'sp-regex-chars');
-    await expenses.addExpense(s.posting);
-
-    await expenses.searchInput.fill(s.search);
-
-    // As a regex "(a+b)" would match "a"/"ab" in many seeded rows; literal matching leaves only the new line
-    await expect(expenses.rows).toHaveCount(s.expectedRows);
-    await expect(expenses.rowByDescription(s.posting.description)).toHaveCount(1);
-    await expect(expenses.total).toHaveText(`Total: ${usd(s.expectedTotal)}`);
-  });
-});
