@@ -148,7 +148,9 @@ export const SORT_TIE_SCENARIOS: SortTieScenario[] = [
     query: 'QA-Same',
     column: 'Date',
     clicks: 2,
-    expectedOrder: ['QA-Same B', 'QA-Same A'].sort(),
+    // ADD_TRANSACTION prepends, then a stable date sort keeps the later-added row first
+    // for equal dates (both asc and desc). Insertion order: A then B.
+    expectedOrder: ['QA-Same B', 'QA-Same A'],
   },
 ];
 
