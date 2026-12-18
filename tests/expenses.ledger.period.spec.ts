@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ExpensesPage, CATEGORIES, parseMoney, usd } from './pages/ExpensesPage';
+import { ExpensesPage, CATEGORIES, usd } from './pages/ExpensesPage';
 import { openExpensesSeeded, goToTab, SEED } from './helpers/expensesSetup';
 
 /**
