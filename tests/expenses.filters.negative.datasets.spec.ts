@@ -55,17 +55,17 @@ test.describe('Expenses — negative filter datasets', () => {
   });
 
   // Fails if an invalid add slips through (or resets results) while a search is active.
-  for (const s of INVALID_ADD_WITH_SEARCH) {
-    test(`invalid add is rejected while searching: ${s.id}`, async () => {
+  test('invalid adds are rejected while a search is active: results unchanged', async () => {
+    for (const s of INVALID_ADD_WITH_SEARCH) {
       await expenses.searchInput.fill(s.search);
-      await expect(expenses.rows).toHaveCount(s.expectedRows);
+      await expect(expenses.rows, s.id).toHaveCount(s.expectedRows);
       await expenses.addExpense(s.input);
       // form stays open, nothing created, results/total unchanged
-      await expect(expenses.amountInput).toBeVisible();
-      await expect(expenses.rows).toHaveCount(s.expectedRows);
-      await expect(expenses.total).toHaveText(`Total: ${usd(s.expectedTotal)}`);
-    });
-  }
+      await expect(expenses.amountInput, s.id).toBeVisible();
+      await expect(expenses.rows, s.id).toHaveCount(s.expectedRows);
+      await expect(expenses.total, s.id).toHaveText(`Total: ${usd(s.expectedTotal)}`);
+    }
+  });
 
   // Fails if a line dated outside Jan–Mar becomes visible in any period when searched.
   test('out-of-range added lines stay invisible in every period', async () => {
