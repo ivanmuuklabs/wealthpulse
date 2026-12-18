@@ -74,7 +74,7 @@ test.describe('Expenses — reconciliation with Charts and Budgets', () => {
     await expect(kpiValue(page, 'Net Savings')).toHaveText(usd(SEED.monthlyIncome - (base + 250)));
   });
 
-  test('signing out discards session postings and the next login starts from the seeded ledger', async ({ page, }) => {
+  test('signing out discards session postings and the next login starts from the seeded ledger', async ({ page }) => {
     await expenses.addExpense({ description: 'Session-only expense', amount: '60' });
     await expect(expenses.rowByDescription('Session-only expense')).toHaveCount(1);
 
