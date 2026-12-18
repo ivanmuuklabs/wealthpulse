@@ -36,7 +36,7 @@ export interface SortSwitchScenario {
 
 export const SORT_SWITCH_SCENARIOS: SortSwitchScenario[] = [
   { id: 'sw-amount-then-date', purpose: 'switching column resets direction to desc (Amount asc state must not leak into Date)', clicks: ['Amount', 'Amount', 'Date'], expectedOrder: ['QA-Beta', 'QA-Gamma', 'QA-Alpha'] },
-  { id: 'sw-amount-then-category', purpose: 'switching to Category starts desc: Shopping row first', clicks: ['Amount', 'Category'], expectedOrder: undefined, expectedLast: undefined },
+  { id: 'sw-amount-then-category', purpose: 'switching to Category starts desc: Shopping row first', clicks: ['Amount', 'Category'], expectedFirst: 'QA-Beta' },
   { id: 'sw-category-asc', purpose: 'category ascending after two clicks: Food rows (tie, unasserted) before Shopping', clicks: ['Category', 'Category'], expectedLast: 'QA-Beta' },
   { id: 'sw-three-amount-clicks', purpose: 'third click on same column toggles back to desc', clicks: ['Amount', 'Amount', 'Amount'], expectedOrder: ['QA-Beta', 'QA-Gamma', 'QA-Alpha'] },
 ];
