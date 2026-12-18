@@ -80,7 +80,5 @@ test.describe('Expenses — ledger integrity and period control', () => {
     await goToTab(page, 'Expenses');
     await expenses.openForm();
     await expect(expenses.dateInput).toHaveValue('2026-02-15');
-    // sanity: parseMoney is exercised elsewhere; keep import used for type-safety of helpers
-    expect(parseMoney('$1.00')).toBe(1);
   });
 });
