@@ -30,6 +30,8 @@ export interface SortSwitchScenario {
   clicks: Array<'Date' | 'Category' | 'Amount'>;
   /** Order of FILTER_SEED rows after filtering by search "QA-". Omit rows whose order is a tie. */
   expectedOrder?: string[];
+  /** Row that must be first when the order of the others is a tie. */
+  expectedFirst?: string;
   /** Row that must be last when the order of the others is a tie. */
   expectedLast?: string;
 }
